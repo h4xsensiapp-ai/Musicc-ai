@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Player (API demo)</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px}
+  input,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #bbb}
+  input{width:68%} button{cursor:pointer}
+  .item{padding:10px;border-bottom:1px solid #ddd;cursor:pointer}
+  .item small{color:#666} audio{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<h2>🎵 Music Player</h2>
+<input id="q" placeholder="Gaane ka naam" onkeydown="if(event.key==='Enter')go()">
+<button onclick="go()">Search</button>
+<div id="list"></div>
+<audio id="player" controls></audio>
+<p><a id="dl" href="#" style="display:none">⬇ Download</a></p>
+
+<script>
+// ====== SIRF YE 2 LINE BADLO ======
+const API  = "https://TUMHARA-APP.onrender.com";  // apni Render API ka link
+const KEY  = "MAFIA";                              // apni key
+// ==================================
+
+const $ = id => document.getElementById(id);
+
+async function go() {
+  const q = $("q").value.trim();
+  if (!q) return;
+  $("list").textContent = "Dhundh raha hu...";
+  try {
+    const r = await fetch(`${API}/search?q=${encodeURIComponent(q)}&key=${KEY}`);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.status);
+    $("list").innerHTML = "";
+    data.results.forEach(t => {
+      const d = document.createElement("div");
+      d.className = "item";
+      d.innerHTML = `${t.title}<br><small>${t.artist || ""}</small>`;
+      d.onclick = () => play(t.id);
+      $("list").appendChild(d);
+    });
+  } catch (e) { $("list").textContent = "Error: " + e.message; }
+}
+
+function play(id) {
+  // <audio> ko seedha API ka link do - bas itna hi kaafi hai
+  $("player").src = `${API}/play?id=${id}&key=${KEY}`;
+  $("player").play();
+  $("dl").href = `${API}/download?id=${id}&key=${KEY}`;
+  $("dl").style.display = "inline";
+}
+</script>
+</body>
+</html>

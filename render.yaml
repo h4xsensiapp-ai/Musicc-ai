@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: zad-music-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEYS
+        value: MAFIA
+      - key: ADMIN_KEY
+        generateValue: true   # Render khud password banayega (Dashboard > Environment mein dikhega)

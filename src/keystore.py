@@ -8,8 +8,13 @@ import time
 
 class KeyStore:
     def __init__(self, path: str, static_keys: tuple, default_limit: int):
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        self._db = sqlite3.connect(path, check_same_thread=False)
+        # Vercel jaise hosts par folder read-only hota hai -> /tmp use karo (crash nahi hoga)
+        try:
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            self._db = sqlite3.connect(path, check_same_thread=False)
+            self._db.execute("CREATE TABLE IF NOT EXISTS _t(x)")
+        except (OSError, sqlite3.Error):
+            self._db = sqlite3.connect("/tmp/keys.db", check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._lock = threading.Lock()
         self._default_limit = default_limit
